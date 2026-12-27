@@ -65,6 +65,11 @@ filter.onkeydown = event => {
 function displayUsage(values) {
   document.querySelector('main').hidden = true;
   usage.hidden = false;
+  if (values === 'install') {
+    usage.classList.add('install');
+    usage.textContent=labels.installUsage;
+    return;
+  }
   usage.querySelectorAll('strong').forEach((field, index) => {
     field.textContent = !values ? '…' : values[index] == null ? labels.unavailable : values[index] + '%';
   });
@@ -75,6 +80,7 @@ usage.addEventListener('click', () => api.chooseMenu('dismiss'));
 document.getElementById('documents').onclick = () => api.chooseMenu('documents');
 document.getElementById('usage').addEventListener('click', () => api.chooseMenu('usage'));
 document.getElementById('open').addEventListener('click', () => api.chooseMenu('open'));
+document.getElementById('chat').onclick = () => api.chooseMenu('chat');
 document.getElementById('close').addEventListener('click', () => api.chooseMenu('close'));
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.isComposing) return;

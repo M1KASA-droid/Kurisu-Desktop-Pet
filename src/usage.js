@@ -15,8 +15,12 @@ async function codexPath() {
   const { stdout } = await promisify(execFile)(shell, [
     '-NoProfile', '-NonInteractive', '-Command', '(Get-AppxPackage OpenAI.Codex).InstallLocation'
   ], { windowsHide: true, timeout: 5000 });
-  if (!path.isAbsolute(stdout.trim())) throw new Error('Codex not found');
-  return path.join(stdout.trim(), 'app', 'resources', 'codex.exe');
+  const root = stdout.trim();
+  const exe = path.join(root, 'app', 'resources', 'codex.exe');
+  if (!path.isAbsolute(root) || !existsSync(exe)) {
+    throw Object.assign(new Error('Codex not found'), {code:'CODEX_NOT_FOUND'});
+  }
+  return exe;
 }
 
 function formatUsage(limits) {
@@ -69,7 +73,7 @@ async function readUsage() {
       if (!limits) return finish(new Error('Missing limits'));
       finish(null, formatUsage(limits));
     });
-    send(1, 'initialize', { clientInfo: { name: 'desktop_pet', version: '0.1.0' } });
+    send(1, 'initialize', { clientInfo: { name: 'desktop_pet', version: require('../package.json').version } });
   });
 }
 

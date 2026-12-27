@@ -41,7 +41,7 @@ function hitTestAlpha(mask, bounds, point) {
   return x >= 0 && y >= 0 && x < mask.width && y < mask.height && mask.alpha[y * mask.width + x] > 12;
 }
 
-const PET_MENU_SIZE = { width: 188, height: 205 };
+const PET_MENU_SIZE = { width: 188, height: 254 };
 
 function petMenuPosition(bounds, area, menuSize = PET_MENU_SIZE, preferLeft = false) {
   const { width: menuWidth, height: menuHeight } = menuSize;

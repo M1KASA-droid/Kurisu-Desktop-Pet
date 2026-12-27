@@ -1,6 +1,6 @@
 # Kurisu Desktop Pet
 
-[Download for Windows x64](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.1.0/Kurisu-0.1.0-Windows-x64.zip) · [中文](../README.md) · [日本語](Japanese.md) · [Build](Build.md)
+[Download for Windows x64](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip) · [中文](../README.md) · [日本語](Japanese.md) · [Build](Build.md)
 
 ![Kurisu and the website wheel](wheel.jpg)
 
@@ -30,4 +30,10 @@ Add up to ten shortcuts in **Manager → Websites**. The center button launches 
 
 Settings stay in `%APPDATA%\Kurisu`. Adding a shortcut may request its favicon from the destination site. The extension talks to the app over localhost. Checking usage requires a signed-in local Codex installation. The desktop pet works without Codex.
 
-Quit before updating. This release is unsigned. A SHA-256 checksum is available on the [release page](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.1.0). See [NOTICE](../NOTICE.md) for credits and licensing.
+Quit before updating. This release is unsigned. A SHA-256 checksum is available on the [release page](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0). See [NOTICE](../NOTICE.md) for credits and licensing.
+
+### Chat with Kurisu
+
+Right-click Kurisu and select **Chat with Kurisu**. In **AI chat**, enter the base URL, model ID and key for an OpenAI Chat Completions compatible endpoint. Pick a preset or enter a custom URL. Use HTTPS remotely. Local loopback supports HTTP and models without keys. Customize the personality, stream or stop replies, and clear the conversation. Enter sends, Shift + Enter adds a line.
+
+Windows encrypts the key locally. Tests and chats may cost money. Only use trusted providers. Recent context is sent with messages. The app discards the conversation on exit, but your provider may retain it. The [trailer](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-Trailer-v0.2.0.mp4) uses simulated local replies.

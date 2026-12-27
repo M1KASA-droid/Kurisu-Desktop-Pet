@@ -29,6 +29,26 @@ h1{font-size:24px;letter-spacing:.3px}
 h2{font-size:15px}
 #status{font-size:12px;color:#60786b}
 #status.error{color:var(--accent)}
+.ai-view{display:grid;gap:14px}
+.ai-banner,.ai-controls,.ai-presets,.ai-stream{display:flex;align-items:center;gap:10px}
+.ai-banner{padding:12px 16px;background:linear-gradient(115deg,#fae4db,#fff1df);border:1px solid #efdace;border-radius:16px}
+.ai-banner img{width:55px;height:55px;border-radius:50%;background:#fff8ef}
+.ai-banner b{font-size:16px}
+.ai-view p{font-size:12px;line-height:1.55;color:#78635d}
+.ai-banner .ai-primary{margin-left:auto}
+.ai-primary{background:#ab4035;color:white;border-color:#ab4035;font-weight:600;white-space:nowrap}
+.ai-primary:hover{background:#92362e;color:white}
+.ai-view .ai-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 15px;padding:18px}
+.ai-form>*{grid-column:1/-1;min-width:0}
+.ai-form label:has(#ai-model),.ai-form label:has(#ai-key){grid-column:auto}
+.ai-form label{font-size:13px;font-weight:600}
+.ai-form input:not([type=checkbox]),.ai-form textarea{display:block;width:100%;border:1px solid #dfd9d5;background:#fdfcfa;border-radius:8px;padding:9px 11px;margin-top:6px;font:400 13px "Segoe UI","Microsoft YaHei UI",sans-serif;resize:vertical;color:var(--text)}
+.ai-presets{gap:6px;flex-wrap:wrap}
+.ai-presets button{font-size:12px;padding:4px 10px;border-radius:20px;color:#864235;background:#fff8f3}
+.ai-controls{justify-content:flex-end}
+.ai-controls button:first-child{margin-right:auto;color:var(--accent)}
+.ai-stream{gap:5px;cursor:pointer}
+@media(max-height:630px){aside{padding-block:14px}header{margin-bottom:15px}nav button{padding-block:10px}#author:not([hidden]){margin-bottom:6px}}
 #page,.list{overflow:auto;scrollbar-width:thin;scrollbar-color:#d6ceca transparent}
 #page{min-height:0;padding:2px 5px 6px 2px}
 .panel,.hero,.clip,details{background:white;border:1px solid var(--line);border-radius:15px}
@@ -62,6 +82,7 @@ html:lang(ja) .tools{gap:5px}
 .play{border:none;border-radius:50%;color:var(--accent);background:var(--soft);width:29px;height:29px;padding:0 0 0 2px;font-size:12px}
 .play:hover{background:#f3d4c8}
 details{margin:10px 0;padding:0 20px}
+.extension-folder{margin:0 0 16px;color:var(--accent);background:var(--soft);font-size:13px}
 summary{cursor:pointer;font-size:15px;font-weight:600;padding:17px 0}
 summary::marker{color:var(--accent)}
 .sites .inline b{white-space:nowrap;color:var(--accent)}

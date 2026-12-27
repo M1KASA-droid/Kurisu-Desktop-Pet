@@ -2,7 +2,8 @@
 const api=window.desktopPet;
 const $=s=>document.querySelector(s);
 const page=$('#page'),statusBox=$('#status');
-let state,tab='settings',query='',filter='all',version=0;
+let state,tab=new URLSearchParams(location.search).get('section')==='ai'?'ai':'settings',query='',filter='all',version=0;
+api.onSection(section=>{if(section==='ai'&&tab!=='ai'){tab='ai';if(state)render();}});
 const t=(zh,en,ja)=>state?.language==='ja'?ja:state?.language==='en'?en:zh;
 function status(text='',error=false){
   statusBox.classList.toggle('error',error);
@@ -196,6 +197,7 @@ function guide(){
     node('summary',box,title);
     const dl=node('dl',box);
     for(const [key,value] of rows){node('dt',dl,key);node('dd',dl,value);}
+    return box;
   }
   group(t('鼠标与移动','Mouse and movement','マウス操作と移動'),[
     [t('单击与连续点击','Click and repeat','クリックと連打'),t('左键单击会轻轻弹动。短时间内反复点，她会不耐烦，甚至跳开。','Click for a bounce. Repeated clicks can annoy her enough to dodge.','左クリックで軽く跳ねます。何度も続けて押すと、不機嫌になって逃げることもあります。')],
@@ -209,11 +211,35 @@ function guide(){
     [t('待机、换装与睡眠','Idle, outfits and sleep','待機・着替え・睡眠'),t('待机时会呼吸、眨眼、飘动头发，在原装和白大褂之间随机换装。电脑闲置约一分钟后逐渐犯困，移动鼠标即可唤醒。','She breathes, blinks and sways her hair, switching between her usual outfit and lab coat. After a minute of inactivity she gets sleepy. Move the mouse to wake her.','待機中は呼吸やまばたきをし、髪が揺れます。普段着と白衣にランダムに着替えます。約1分操作しないと眠くなり、マウスを動かすと目覚めます。')],
     [t('随机播放与点播','Random and manual playback','ランダム再生と手動再生'),t('随机动作结束后回到待机并说一句话。右键 「动画」 可搜索点播，管理器中的播放键也能点播。手动点播不会触发气泡。屏蔽全部动作仍保留待机与换装。','Random actions return to idle with a speech bubble. Search Action or press play in the manager for silent manual playback. Disabling all actions keeps idle motion and outfit changes.','ランダム再生が終わるとひと言話します。右クリックの「アクション」や管理画面で選んだ動作では話しません。すべて無効でも待機動作や着替えは続きます。')]
   ]);
+  group(t('设置与动画管理','Settings and actions','設定とアクション管理'),[
+    [t('设置','Settings','設定'),t('拖动滑块调节大小。选择中文、英语或日语时，菜单、动画名称和台词会一起切换。可单独关闭对话气泡。修改自动保存。','Drag the size slider. Choose Chinese, English or Japanese for menus, action names and dialogue. Speech bubbles can be disabled separately. Changes save automatically.','スライダーでサイズを変更します。中国語・英語・日本語の選択はメニュー、アクション名、セリフに反映されます。吹き出しは個別にオフにできます。変更は自動保存されます。')],
+    [t('随机动画间隔','Random actions','ランダム再生'),t('选择待机 4–7、15–18 或 60–63 秒后再播放动作。选「仅手动播放」可以保留待机和点播。','Choose an idle interval of 4–7, 15–18 or 60–63 seconds. Manual only keeps idle motion and on-demand playback.','待機時間は4～7秒、15～18秒、60～63秒から選べます。手動再生のみでも待機アニメーションは続きます。')],
+    [t('动画管理','Actions','アクション管理'),t('按名称搜索或按启用状态筛选，点击 ▶ 点播。屏蔽会将动作从随机播放和右键列表移除，不删除文件。可以全部启用或全部屏蔽。','Search by name or filter by status. Press ▶ to play. Disabling an action removes it from rotation and the menu without deleting files. You can enable or disable all at once.','名前や有効状態で絞り込み、▶ で再生します。無効にするとランダム再生とメニューから外れ、ファイルは残ります。一括切り替えもできます。')],
+    [t('作者主页','Creator profile','作者のプロフィール'),t('点击左下方的「作者主页」，用默认浏览器打开作者的 X 主页。','Use Creator profile at the lower left to open the creator’s X page in your default browser.','左下の「作者のプロフィール」から既定のブラウザーで作者の X を開きます。')]
+  ]);
   group(t('快捷网站与右键菜单','Web shortcuts and Kurisu menu','サイトと右クリックメニュー'),[
+    [t('网站管理','Websites','サイト管理'),t('需要 Google Chrome。粘贴网址，可选填名称，点击添加即可加入轮盘。点击移除只会删除快捷入口，不会关闭网页。','Requires Google Chrome. Paste a URL, optionally name it and click Add site. Removing a shortcut leaves open tabs untouched.','Google Chrome が必要です。URL と任意の名前を入力して追加します。削除しても開いているタブは閉じません。')],
     [t('左键双击','Double left-click','左ダブルクリック'),t('打开网站轮盘。中央启动 Chrome，外圈最多放 10 个网站。在「网站管理」中增删网站，图标会自动调整大小。配套扩展可复用默认六个网站的标签页，自定义网址直接在 Chrome 中打开。','The wheel launches Chrome in the center and up to 10 sites around it. Add or remove sites in Websites. Icons resize automatically. The extension can reuse tabs for the original six sites. Custom URLs open directly in Chrome.','中央は Chrome、周りには最大10件のサイトを登録できます。「サイト管理」で増減するとアイコンの大きさも変わります。専用拡張機能で初期の6サイトは開いているタブを再利用できます。追加サイトは Chrome で直接開きます。')],
     [t('右键单击','Right-click','右クリック'),t('右键和左键双击都会打断当前动作。「打开 Kurisu 管理器」进入管理界面，「打开文件夹」查看程序文件，「查看额度」显示五小时和每周剩余额度，「退出 Kurisu」关闭程序。','Right-click and double left-click interrupt actions. Open Kurisu Manager opens this window. Documents opens the application folder. View Usage shows remaining five-hour and weekly quotas. Close Kurisu quits the app.','右クリックと左ダブルクリックで動作を中断します。「Kurisu 管理を開く」で管理画面を、「フォルダーを開く」でアプリのフォルダーを開きます。「残りの利用枠」で5時間と週間の残量を確認し、「Kurisu を終了」で終了します。')]
   ]);
+  const extension=group(t('推荐安装 Chrome 扩展（可选）','Recommended Chrome extension (optional)','おすすめの Chrome 拡張機能（任意）'),[
+    ['Kurisu Quick Launch',t('建议安装，避免重复打开标签页。未安装时轮盘仍能打开网站。扩展只复用默认六个网站的标签页。','Install to switch to existing tabs for the six default sites. The wheel works without it but may open duplicate tabs.','初期登録の6サイトで既存のタブを再利用できます。拡張機能なしでもサイトを開けます。')],
+    ['1 · chrome://extensions',t('在 Chrome 地址栏输入上方地址，按回车，开启右上角的「开发者模式」。','Enter the address above in Chrome and turn on Developer mode in the upper right.','上のアドレスを Chrome で開き、右上の「デベロッパー モード」をオンにします。')],
+    ['2 · chrome-extension',t('点击下方按钮打开扩展文件夹，复制地址栏路径。回到 Chrome，点击「加载未打包的扩展程序」，粘贴路径并选择该文件夹。请保留此文件夹。','Open the extension folder below and copy its path. In Chrome, click Load unpacked, paste the path and select the folder. Keep the folder in place.','下のボタンでフォルダーを開き、パスをコピーします。Chrome で「パッケージ化されていない拡張機能を読み込む」を押し、そのフォルダーを選択します。フォルダーは削除しないでください。')]
+  ]);
+  const folder=button(extension,t('打开扩展文件夹','Open extension folder','拡張機能フォルダーを開く'),async()=>{
+    if(!await api.openExtensionFolder().catch(()=>false))status(t('无法打开扩展文件夹','Cannot open extension folder','フォルダーを開けません'),true);
+  },'extension-folder');
+  folder.type='button';
+  group(t('AI 对话','AI chat','AI チャット'),[
+    ['API',t('在「AI 对话」输入兼容 Chat Completions 的基础地址、模型 ID 和密钥。可以直接填完整接口地址。本机模型可免密钥。测试成功后点「保存并聊天」。','In AI chat, enter a Chat Completions base URL or complete endpoint, model ID and key. Local models may accept no key. Test and choose Save & chat.','AI チャットで Chat Completions 互換の URL、モデル ID、キーを入力します。ローカルではキー不要の場合があります。テスト後に保存します。')],
+    ['Enter / Shift + Enter',t('右键选「和 Kurisu 聊天」。回车发送，Shift + 回车换行。只在本次运行中保留最近十轮，发送时会附带近期对话和角色偏好。清空或更改配置会重置会话。API 费用与 Codex 额度分开。','Right-click to chat. Enter sends, Shift + Enter adds a line. Up to ten turns stay in memory and recent context is sent with your preferences. Clearing or saving settings resets chat. API usage is separate from Codex.','右クリックで開始。Enter で送信、Shift + Enter で改行。最大10往復をメモリに保持し、直近の会話と設定を送信します。消去または設定保存で履歴をリセットします。API 料金は Codex とは別です。')]
+  ]);
+  group(t('查看额度','View Usage','残りの利用枠'),[
+    ['ChatGPT / Codex',t('请在本机安装 Codex 并用 ChatGPT 账号登录。仅登录 ChatGPT 网页或客户端无法查询。已安装但显示「暂无」时，请检查登录状态和网络。','Install Codex and sign in with your ChatGPT account. ChatGPT alone cannot provide usage here. If N/A appears, check your sign-in and connection.','Codex をインストールし、ChatGPT アカウントでログインしてください。ChatGPT 単体では確認できません。「不明」の場合はログイン状態と接続を確認してください。')]
+  ]);
   group(t('隐藏、恢复与退出','Visibility and quitting','表示・非表示と終了'),[
+    [t('系统托盘','System tray','タスクトレイ'),t('右键任务栏通知区域的 Kurisu 图标，可打开管理器、显示或隐藏桌宠、切换全屏游戏模式、查看额度或退出。快捷键冲突时也可从这里恢复。','Right-click the Kurisu tray icon for the manager, show/hide, fullscreen mode, usage or exit. Use it to restore Kurisu if the shortcut is taken.','トレイの Kurisu を右クリックして管理画面、表示切替、全画面モード、利用枠、終了を選べます。ショートカットが競合した場合もここから再表示できます。')],
     ['Ctrl + Alt + P',t('切换显示或隐藏，也可用系统托盘菜单操作。全屏游戏模式开启时，进入全屏自动隐藏，退出全屏自动恢复。','Toggle visibility here or from the tray. Fullscreen Game Mode hides Kurisu during fullscreen sessions and restores her afterwards.','トレイからも表示を切り替えられます。全画面ゲームモードでは全画面表示中は隠れ、解除すると戻ります。')],
     [t('双击鼠标中键','Double middle-click','中央ボタンをダブルクリック'),t('在桌宠身上双击滚轮，或选择托盘菜单 Exit，可退出整个程序。关闭管理窗口不会退出桌宠。','Double-click the wheel on Kurisu or choose Exit from the tray to quit. Closing the manager keeps Kurisu running.','Kurisu の上でホイールを2回押すか、トレイの「終了」を選びます。管理画面を閉じても Kurisu は動き続けます。')]
   ]);
@@ -222,12 +248,13 @@ function render(){
   page.replaceChildren();
   if(!state){status('无法加载桌宠配置 / Kurisu configuration unavailable',true);return;}
   document.documentElement.lang=state.language;
-  const titles={settings:t('设置','Settings','設定'),actions:t('动画管理','Actions','アクション'),websites:t('网站管理','Websites','サイト管理'),guide:t('交互说明','User guide','使い方')};
+  const titles={settings:t('设置','Settings','設定'),actions:t('动画管理','Actions','アクション'),websites:t('网站管理','Websites','サイト管理'),guide:t('使用说明','User guide','使い方')};
+  titles.ai=t('AI 对话','AI chat','AI チャット');
   for(const b of document.querySelectorAll('nav button')){
     const key=b.dataset.page;
     b.querySelector('span').textContent=titles[key];
     b.setAttribute('aria-current',tab===key?'page':'false');
-    b.onclick=()=>{tab=key;render();};
+    b.onclick=()=>{if(key==='ai'&&tab===key)return;tab=key;render();};
   }
   $('#author span').textContent=t('作者主页','Creator profile','作者のプロフィール');
   $('#author').hidden=!state.authorUrl;
@@ -237,6 +264,7 @@ function render(){
   $('h1').textContent=titles[tab];
   page.className=tab==='actions'?'library':'';
   page.scrollTop=0;
+  if(tab==='ai')return aiSettings();
   ({settings,actions,guide,websites})[tab]();
   status(t('更改自动保存','Changes save automatically','変更は自動保存されます'));
 }

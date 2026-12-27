@@ -244,7 +244,13 @@ function makePetWindow(pet) {
   });
 }
 
-function createManager() {
+const ai=require('./chat-main')({fromManager,language:currentLanguage,icon:APP_ICON,
+  settings:()=>showManager('ai'),bounds:()=>{
+    const pet=primary(),owner=windows.get(pet?.id);
+    if(!owner||owner.isDestroyed()||!owner.isVisible())return null;
+    return docks.get(owner)?.box||appliedBounds.get(pet.id)||owner.getBounds();
+  }});
+function createManager(section) {
   manager = new BrowserWindow({
     width: 940, height: 710,
     minWidth: 770, minHeight: 570,
@@ -254,13 +260,14 @@ function createManager() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
   manager.setMenu(null);
-  manager.loadFile(path.join(__dirname, 'manager.html'));
-  manager.on('closed', () => { manager = null; });
+  manager.loadFile(path.join(__dirname, 'manager.html'),{query:{section:section==='ai'?'ai':'settings'}});
+  manager.on('closed', () => { ai.stopTest(); manager = null; });
 }
 
-function showManager() {
+function showManager(section) {
   if (quitting) return;
-  if (!manager || manager.isDestroyed()) { createManager(); return; }
+  if (!manager || manager.isDestroyed()) { createManager(section); return; }
+  if(section==='ai')manager.webContents.send('manager:section','ai');
   if (manager.isMinimized()) manager.restore();
   manager.show();
   manager.focus();
@@ -274,11 +281,14 @@ async function showUsage(popup, visible, area) {
   popup.setBounds({ ...position, ...USAGE_SIZE });
   popup.webContents.send('usage:display', null);
   if (!usageRequest) {
-    usageRequest = readUsage().catch(() => formatUsage()).finally(() => { usageRequest = null; });
+    usageRequest = readUsage()
+      .then(limits => limits.map(item => item.remaining))
+      .catch(error => error.code === 'CODEX_NOT_FOUND' ? 'install' : formatUsage().map(item => item.remaining))
+      .finally(() => { usageRequest = null; });
   }
   const limits = await usageRequest;
   if (popup !== petMenuWindow || popup.isDestroyed()) return;
-  popup.webContents.send('usage:display', limits.map(item => item.remaining));
+  popup.webContents.send('usage:display', limits);
   setTimeout(() => {
     if (petMenuWindow === popup) closePetMenu();
   }, 5000);
@@ -354,6 +364,7 @@ function togglePetsVisibility() {
 function syncVisibility() {
   if (quitting || petsHidden===(manualHide || fullscreenHide)) return;
   petsHidden=manualHide || fullscreenHide;
+  ai.visibility(!petsHidden);
   syncHitPolling();
   if (petsHidden) {
     closePetMenu();
@@ -443,6 +454,11 @@ function managerState(){
 function notifyManager(){
   manager?.webContents.send('pets:changed',managerState());
 }
+ipcMain.handle('manager:extension-folder',async event=>{
+  fromManager(event);
+  const error=await shell.openPath(path.resolve(__dirname,'..','chrome-extension'));
+  return !error;
+});
 ipcMain.handle('manager:author',event=>{
   fromManager(event);
   if(!authorUrl)throw new Error('Missing author URL');
@@ -469,6 +485,7 @@ ipcMain.handle('manager:save',(event,patch)=>{
     next.blocked=catalog.map(a=>a.name).filter(name=>disabled.has(name));
   }
   pet.preferences=next;
+  if(patch.language)ai.update();
   if(Number.isFinite(patch.size)){
     stopMotion(id);
     stopZoom(id);
@@ -622,6 +639,7 @@ ipcMain.on('pet-menu:choose', (event, action, name) => {
   }
   closePetMenu();
   if (action === 'open') showManager();
+  else if(action==='chat')ai.open();
   else if (action === 'documents') {
     shell.openPath(path.resolve(__dirname, '..')).then(error => {
       if (error) dialog.showErrorBox(locale(currentLanguage()).folderError, error);

@@ -1,6 +1,6 @@
 # Kurisu デスクトップマスコット
 
-[Windows x64 版をダウンロード](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.1.0/Kurisu-0.1.0-Windows-x64.zip) · [中文](../README.md) · [English](English.md) · [ビルド手順](Build.md)
+[Windows x64 版をダウンロード](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip) · [中文](../README.md) · [English](English.md) · [ビルド手順](Build.md)
 
 ![紅莉栖とサイトのショートカット](wheel.jpg)
 
@@ -28,4 +28,10 @@
 
 設定は `%APPDATA%\Kurisu` に保存されます。サイトの追加時に登録先からアイコンを取得します。拡張機能との通信はローカルで行います。利用枠の確認にのみ、ログイン済みの Codex が必要です。
 
-更新前にアプリを終了してください。配布版は未署名です。[リリースページ](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.1.0)に SHA-256 を掲載しています。権利表記は [NOTICE](../NOTICE.md) をご覧ください。
+更新前にアプリを終了してください。配布版は未署名です。[リリースページ](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0)に SHA-256 を掲載しています。権利表記は [NOTICE](../NOTICE.md) をご覧ください。
+
+### AI チャット
+
+Kurisu を右クリックしてチャットを開き、管理画面で OpenAI Chat Completions 互換の URL、モデル ID、API キーを設定します。外部接続は HTTPS を使います。ローカルのループバックでは HTTP も使え、認証不要の場合はキーを空欄にできます。口調の変更やストリーミング、応答の停止、履歴の消去に対応しています。Enter で送信、Shift + Enter で改行します。
+
+キーは Windows が暗号化します。接続テストや会話には料金が発生する場合があります。直近の会話も送信されるため、信頼できる接続先を選んでください。アプリ終了時に会話は消えますが、提供元の保存方針は別です。動画の返信はローカルでのデモです。

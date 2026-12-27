@@ -4,17 +4,17 @@
 
 **Windows x64**　·　**124 个动作**　·　**两套服装**　·　**中文 / English / 日本語**
 
-[**下载 Windows 便携版 · v0.1.0 · 179 MB**](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.1.0/Kurisu-0.1.0-Windows-x64.zip)　｜　[全部版本](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases)　｜　[作者主页](https://x.com/nai_guo95429)
+[**下载 Windows 便携版 · v0.2.0 · 179 MB**](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip)　｜　[全部版本](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases)　｜　[作者主页](https://x.com/nai_guo95429)
 
 [English](docs/English.md) · [日本語](docs/Japanese.md) · [Build from source](docs/Build.md)
 
-[![双击 Kurisu，打开网站轮盘](docs/wheel.jpg)](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.1.0/Kurisu-Trailer.mp4)
+[![双击 Kurisu，打开网站轮盘](docs/wheel.jpg)](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-Trailer-v0.2.0.mp4)
 
-[▶ 观看或下载宣传片 · 64 秒 · 1080p](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.1.0/Kurisu-Trailer.mp4)
+[▶ 观看或下载宣传片 · 76 秒 · 1080p](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-Trailer-v0.2.0.mp4)
 
 </div>
 
-写东西的时候，她在屏幕角落眨眨眼，偶尔接住一颗星。想看视频了？双击她，点轮盘上的哔哩哔哩或 YouTube。需要腾出桌面时，拖到屏幕边缘稍停，她会藏起来，只探出一个脑袋。
+写东西的时候，她在屏幕角落眨眨眼，偶尔接住一颗星。想看视频了？双击她，点轮盘上的哔哩哔哩或抖音。需要腾出桌面时，拖到屏幕边缘稍停，她会藏起来，只探出一个脑袋。
 
 ## 第一次使用
 
@@ -22,7 +22,17 @@
 2. **全部解压**，打开 Kurisu 文件夹，双击 **Kurisu.exe**。请保留同目录下的文件。无需安装 Node.js。
 3. 右键点击角色，进入 **桌宠管理**。可以更改语言、调整大小和随机动作间隔，也可以关掉不喜欢的动作。
 
-本版尚未数字签名。[发布页](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.1.0) 提供 SHA-256 校验文件。更新前请先从系统托盘退出旧版。
+本版尚未数字签名。[发布页](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0) 提供 SHA-256 校验文件。更新前请先从系统托盘退出旧版。
+
+## 和 Kurisu 聊天
+
+右键点击桌宠，选择「和 Kurisu 聊天」。第一次使用时，在管理器的「AI 对话」里填写接口地址、模型 ID 和密钥。可选 OpenAI、DeepSeek、Ollama、LM Studio 预设，或自填兼容 OpenAI Chat Completions 的地址。远程接口需用 HTTPS，本机回环地址可用 HTTP，免认证的本地模型可留空密钥。
+
+<img src="docs/api.png" width="62%" alt="设置 API 和回复风格"> <img src="docs/chat.png" width="33%" alt="与 Kurisu 连续对话">
+
+可以自定义回复风格，开启流式显示，按 Enter 发送、Shift + Enter 换行，也可以中途停止或清空对话。宣传片和截图使用本地模拟回复，实际效果取决于你选的模型。
+
+**费用与隐私**　连接测试和聊天会向所选服务发送请求，可能收费。请只使用可信接口。密钥由 Windows 加密保存在本机。应用只在内存中保留本次会话，发送时附带最近的上下文。退出后本机会话清空，服务商的数据保留规则另计。
 
 ## 试试这些小动作
 

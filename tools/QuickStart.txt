@@ -1,21 +1,27 @@
 ﻿Kurisu  •  Windows x64
 
 解压整个文件夹，双击 Kurisu.exe。请保留同目录的文件。
-左键拖动或轻甩，双击打开网站轮盘，右键进入桌宠管理查看交互说明。
+左键拖动或轻甩，双击打开网站轮盘，右键进入桌宠管理查看使用说明。
 在人物身上画圈可以换装。Ctrl + Alt + P 显示或隐藏。完全退出请用系统托盘菜单。
 无需安装 Node.js。设置保存在 %APPDATA%\Kurisu。卸载时退出程序后删除解压目录即可。
 
+AI 对话可选。右键 → 和 Kurisu 聊天 → 配置 API。填写可信的 Chat Completions 服务地址、模型和密钥，测试后保存。
+测试和对话可能产生 API 费用。最近十轮仅保留在内存，服务商可能保留请求。设置中可移除配置。
 网站轮盘需要 Google Chrome。可选的标签页复用扩展位于 resources\app\chrome-extension。
 如需复用默认网站的标签页，可在 chrome://extensions 开启开发者模式，加载该目录。
 额度功能需要本机安装并登录 Codex。没有这些可选组件时仍能使用桌宠。
 
 Extract the entire folder and open Kurisu.exe. Keep the files together.
+Right-click → Chat with Kurisu → Set up API. Enter a trusted Chat Completions endpoint, model ID and key.
+Tests and chats may cost money. Up to ten turns stay in memory. Your provider may retain requests.
 Drag or toss with the left button. Double-click for websites. Right-click for the manager and guide.
 Circle over Kurisu to change outfits. Press Ctrl + Alt + P to show or hide. Exit from the system tray.
 The wheel uses Chrome. The optional extension in resources\app\chrome-extension reuses existing tabs.
 Usage requires a signed-in local Codex installation. Settings are stored in %APPDATA%\Kurisu.
 
 フォルダー全体を展開し、Kurisu.exe を起動してください。
+右クリック → Kurisu と話す → API 設定。信頼できる Chat Completions 互換の URL、モデル名、キーを入力します。
+テストや会話は課金される場合があります。直近10往復をメモリに保持します。送信先の保存方針もご確認ください。
 左ドラッグで移動、ダブルクリックでサイト一覧、右クリックで管理画面を開きます。
 キャラクターの上で円を描くと着替えます。Ctrl + Alt + P で表示を切り替えます。
 終了はタスクトレイから。サイトを開くには Chrome、利用枠の確認にはログイン済みの Codex が必要です。

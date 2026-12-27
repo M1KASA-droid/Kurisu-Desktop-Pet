@@ -1,7 +1,7 @@
 {
   "name": "desktop-pet",
   "productName": "Kurisu",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A Windows desktop companion with 124 animations, two outfits and a website wheel",
   "main": "src/main.js",
@@ -13,6 +13,7 @@
     "test:drag": "electron tests/drag-size.cjs",
     "build": "node tools/build.cjs",
     "portable": "npm run build && node tools/release.cjs && node tools/release.cjs --zip",
+    "test:chat": "electron tests/chat.cjs",
     "test:manager": "electron tests/manager.cjs"
   },
   "devDependencies": {

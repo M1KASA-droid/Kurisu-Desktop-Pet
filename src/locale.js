@@ -126,6 +126,7 @@ const titles={
   '最后一块拼图':["Final Puzzle Piece","最後のピース"]
 };
 const strings={
+ chat:['和 Kurisu 聊天','Chat with Kurisu','Kurisu と話す'],
  open:['打开 Kurisu 管理器','Open Kurisu Manager','Kurisu 管理を開く'],
  show:['显示 Kurisu','Show Kurisu','Kurisu を表示'],
  hide:['隐藏 Kurisu','Hide Kurisu','Kurisu を隠す'],
@@ -142,6 +143,7 @@ const strings={
  hour:['5 小时','5-hour','5時間'],
  week:['每周','Weekly','週間'],
  unavailable:['暂无','N/A','不明'],
+ installUsage:['请先下载\nChatGPT/Codex','Install first\nChatGPT/Codex','ChatGPT/Codex\nを入れてください'],
  launch:['用 Chrome 打开','Open in Google Chrome','Chrome で開く'],
  folderError:['无法打开程序文件夹','Could not open the application folder','フォルダーを開けません'],
  chromeError:['无法打开 Chrome','Chrome unavailable','Chrome を開けません'],

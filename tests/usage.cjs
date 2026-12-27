@@ -12,6 +12,15 @@ fs.writeFileSync(path.join(profile,'pets.json'),JSON.stringify([{id:'test',name:
 globalShortcut.register = () => true;
 let trayMenu;
 Tray.prototype.setContextMenu = menu => { trayMenu = menu; };
+require('../src/chrome').startBridge=()=>{};
+require('../src/fullscreen').watch=cb=>{cb(false);return ()=>{};};
+const usage=require('../src/usage');
+let testCase='normal';
+usage.readUsage=async()=>{
+  if(testCase==='missing')throw Object.assign(Error('Not installed'),{code:'CODEX_NOT_FOUND'});
+  if(testCase==='offline')throw Error('Offline');
+  return [{remaining:80},{remaining:32}];
+};
 require('../src/main');
 async function waitFor(fn) {
   for (let i=0;i<360;i++) {
@@ -23,6 +32,7 @@ async function waitFor(fn) {
 }
 app.whenReady().then(async () => {
   const pet = await waitFor(() => BrowserWindow.getAllWindows().find(w => w.isVisible()));
+  for(testCase of ['missing','offline','normal']){
   await pet.webContents.executeJavaScript('window.desktopPet.menu()');
   const popup = await waitFor(() => BrowserWindow.getAllWindows().find(w => w.getTitle()==='Kurisu menu' && w.isVisible()));
   const point = await popup.webContents.executeJavaScript('(() => {const r=document.querySelector("#usage").getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()');
@@ -33,8 +43,9 @@ app.whenReady().then(async () => {
     if (source === 'pet') assert.equal(hint, popup);
     const values = await waitFor(async () => {
       if (hint.webContents.isLoading()) return false;
-      const fields = await hint.webContents.executeJavaScript('Array.from(document.querySelectorAll("aside strong"), el => el.innerText)');
-      return fields.length === 2 && fields.every(v => v.includes('%')) && fields;
+      const content=await hint.webContents.executeJavaScript('document.querySelector("aside").innerText');
+      if(testCase==='missing')return content.includes('请先下载') && content.includes('ChatGPT/Codex') && content;
+      return (testCase==='offline'?content.includes('暂无'):content.includes('80%')&&content.includes('32%')) && content;
     });
     assert.equal(BrowserWindow.getAllWindows().length, 2);
     const bounds = hint.getBounds();
@@ -42,8 +53,16 @@ app.whenReady().then(async () => {
     const petBounds = pet.getBounds();
     assert(Math.abs(bounds.x - petBounds.x - petBounds.width) < 10);
     console.log(source, values, bounds);
-    if (source === 'pet') await hint.webContents.executeJavaScript('document.querySelector("aside").click()').catch(()=>{});
+    if(testCase==='missing'){
+      assert(await hint.webContents.executeJavaScript(`['zh','ja','en'].every(code=>{
+        const el=document.querySelector('aside');
+        el.textContent=kurisuLocale(code).installUsage;
+        return el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight;
+      })`));
+    }
+    if (source === 'pet'||testCase!=='normal') await hint.webContents.executeJavaScript('document.querySelector("aside").click()').catch(()=>{});
     await waitFor(() => hint.isDestroyed());
+  }
   }
   app.quit();
 }).catch(e=>{ console.error(e);app.exit(1); });

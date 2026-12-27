@@ -7,6 +7,8 @@ process.env.DESKTOP_PET_DATA_DIR=dir;
 fs.writeFileSync(path.join(dir,'fullscreen.json'),'false');
 let tray;
 let externalUrl;
+let folderPath;
+require('electron').shell.openPath=async folder=>{folderPath=folder;return '';};
 require('electron').shell.openExternal=async url=>{externalUrl=url;};
 Tray.prototype.setContextMenu=menu=>{tray=menu;};
 globalShortcut.register=()=>true;
@@ -36,6 +38,14 @@ app.whenReady().then(async()=>{
   assert.equal(win.getTitle(),'Kurisu');
   assert.equal(await ui("document.querySelector('header').textContent"),'Kurisu');
   await capture('settings');
+  await ui("document.querySelector('[data-page=guide]').click()");
+  assert.equal(await ui("document.querySelector('h1').textContent"),'使用说明');
+  assert(await ui("page.textContent.includes('chrome://extensions') && page.textContent.includes('Kurisu Quick Launch')"));
+  await ui("document.querySelector('.extension-folder').click()");
+  await wait(()=>folderPath);
+  assert(fs.existsSync(path.join(folderPath,'manifest.json')));
+  assert.equal(path.basename(folderPath),'chrome-extension');
+  await ui("document.querySelector('[data-page=settings]').click()");
   const profile=await ui("(api.read()).then(data=>data.authorUrl)");
   {
     assert.equal(profile,'https://x.com/nai_guo95429');

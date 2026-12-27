@@ -2,7 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktopPet', {
   read: () => ipcRenderer.invoke('manager:read'),
+  ai: (action,data) => ipcRenderer.invoke('manager:ai',action,data),
+  onSection: f => ipcRenderer.on('manager:section',(_,section)=>f(section)),
   openAuthor: () => ipcRenderer.invoke('manager:author'),
+  openExtensionFolder: () => ipcRenderer.invoke('manager:extension-folder'),
   sites: () => ipcRenderer.invoke('sites:list'),
   changeSite: edit => ipcRenderer.invoke('sites:change',edit),
   siteIcon: id => ipcRenderer.invoke('sites:icon',id),

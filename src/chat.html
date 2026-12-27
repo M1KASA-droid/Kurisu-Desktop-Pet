@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'">
+<title>Kurisu Chat</title>
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<header>
+<img src="../picture/amadeus-icon.png" alt="">
+<div><b>Kurisu</b><small id="model"></small></div>
+<button id="settings"><svg viewBox="0 0 24 24"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+<button id="clear"><svg viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 7l1 14h10l1-14M10 10v7m4-7v7"/></svg></button>
+<button id="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</header>
+<main id="log" role="log"></main>
+<section id="welcome"><img src="../picture/amadeus-default.png" alt=""><b></b><p></p><button id="setup"></button></section>
+<footer><div id="notice" role="status"></div>
+<form><textarea rows="2" maxlength="4000" spellcheck="false"></textarea>
+<button id="send" type="submit"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
+<small id="hint"></small></footer>
+<script src="chat-words.js"></script><script src="chat.js"></script>
+</body></html>
