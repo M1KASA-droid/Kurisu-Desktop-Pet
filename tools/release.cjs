@@ -13,7 +13,7 @@ function copy(src,dst){
   fs.copyFileSync(src,dst);
 }
 if(process.argv.includes('--zip')){
-  run('tar.exe',['-a','-cf',archive,'Kurisu'],{cwd:dist,stdio:'inherit'});
+  run('tar.exe',['-a','-cf',archive,'--options','zip:hdrcharset=UTF-8','Kurisu'],{cwd:dist,stdio:'inherit'});
   const sum=require('node:crypto').createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
   fs.writeFileSync(archive+'.sha256',sum+'  '+path.basename(archive)+'\n');
   console.log(archive,fs.statSync(archive).size,sum);
