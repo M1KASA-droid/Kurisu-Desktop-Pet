@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Kurisu speech</title>
+<style>
+body{margin:0;padding:8px 12px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#422b38}
+main{position:relative;display:grid;place-items:center;height:36px;
+ background:#fffaf6;border-radius:17px;border:1px solid #efc9bd;box-shadow:0 3px 7px #45142124;
+ transform-origin:left center;animation:appear .23s ease-out both,fade .32s 3.4s ease-in forwards}
+main.left{transform-origin:right center}
+main::before{content:"";position:absolute;top:calc(50% - 6.5px);left:-7px;width:12px;height:12px;background:#fffaf6;
+ border:solid #efc9bd;border-width:0 0 1px 1px;transform:rotate(45deg)}
+main.left::before{left:auto;right:-7px;transform:rotate(225deg)}
+strong{font-size:14px;font-weight:600;white-space:nowrap}
+@keyframes appear{from{opacity:0;transform:scale(.84)}70%{transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{to{opacity:0;transform:translateY(-4px)}}
+</style>
+<main><strong></strong></main>
+<script src="speech.js"></script>
+</html>

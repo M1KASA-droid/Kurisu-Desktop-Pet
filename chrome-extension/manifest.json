@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Kurisu Quick Launch",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApIOGiSVaLRGFpUGqt602ZFzOnLQsvBfRHvPjwglNtyUKUBah8fC32dyyWViN1nTyuEd3dBoyHAgti1SPr4Y+6cRobj4fk5FIsuNFT98WbE1Qp7xSNUPvjJutvkCdTpeNlkIX85YtG9dZRX3YzFR3KhDk6H5PCK6S1obSudOql4Hseuy80dJ3cFtT+thlBV3IHjWPOL0yPAHokDQOD86VskGsHODE3Pp0qHkT6Vhn+eg647gV4nK7izQfYYcP5+el+o26ZYBoMPgJ++tc9dcFGMwIKgNZUeGR2L6EporPFShyVHIyG2VNDic/Fc8bu5dcR426NwnxuhDG3+/97b3QdwIDAQAB",
+  "description": "Switch to open tabs for the six Desktop Pet shortcuts.",
+  "background": { "service_worker": "worker.js" },
+  "permissions": ["alarms"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://www.douyin.com/*",
+    "https://www.bilibili.com/*",
+    "https://www.youtube.com/*",
+    "https://chatgpt.com/*",
+    "https://github.com/*",
+    "https://zh.wikipedia.org/*"
+  ]
+}

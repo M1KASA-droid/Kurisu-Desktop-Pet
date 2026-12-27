@@ -1,0 +1,253 @@
+'use strict';
+const api=window.desktopPet;
+const $=s=>document.querySelector(s);
+const page=$('#page'),statusBox=$('#status');
+let state,tab='settings',query='',filter='all',version=0;
+const t=(zh,en,ja)=>state?.language==='ja'?ja:state?.language==='en'?en:zh;
+function status(text='',error=false){
+  statusBox.classList.toggle('error',error);
+  statusBox.textContent=text;
+}
+function node(tag,parent,text,cls){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+}
+function button(parent,label,fn,cls){
+  const b=node('button',parent,label,cls);
+  b.onclick=fn;
+  return b;
+}
+function toggle(parent,label,value,fn){
+  const control=node('input',parent);
+  control.type='checkbox';
+  control.setAttribute('aria-label',label);
+  control.checked=value;
+  control.onchange=()=>fn(control.checked);
+  return control;
+}
+function select(parent,label,options,value,fn){
+  const control=node('select',parent);
+  control.setAttribute('aria-label',label);
+  for(const [key,text] of options)node('option',control,text).value=key;
+  control.value=value;
+  control.onchange=()=>fn(control.value);
+  return control;
+}
+async function save(patch){
+  const seq=++version;
+  Object.assign(state,patch);
+  if(patch.language){query='';filter='all';}
+  if(patch.language || patch.visible)render();
+  if(patch.blocked && tab==='actions')populate();
+  status(t('保存中…','Saving…','保存中…'));
+  try{
+    const updated=await api.save(patch);
+    if(seq!==version)return;
+    state=updated;
+    status(t('✓  已保存','✓  Saved','✓  保存しました'));
+  }catch{
+    if(seq!==version)return;
+    state=await api.read();
+    render();
+    status(t('保存失败，请检查配置目录','Save failed. Check the settings folder.','保存できません。設定フォルダーをご確認ください'),true);
+  }
+}
+function settings(){
+  if(!state.visible)button(page,t('重新显示桌宠','Show Kurisu','Kurisu を表示'),()=>save({visible:true}));
+  const hero=node('div',page,undefined,'hero');
+  const img=node('img',node('div',hero,undefined,'portrait'));
+  img.alt='Kurisu';
+  img.src='../picture/amadeus-default.png';
+  const scale=node('div',hero,undefined,'scale');
+  const bar=node('div',scale,undefined,'inline');
+  const title=node('h2',bar,t('桌宠大小','Kurisu size','Kurisu のサイズ'));
+  const out=node('output',bar);
+  const slider=node('input',scale);
+  Object.assign(slider,{id:'size',type:'range',min:80,max:480,value:state.size});
+  slider.setAttribute('aria-label',title.textContent);
+  slider.oninput=()=>{
+    out.value=slider.value+' px';
+    img.height=80+Math.round(Number(slider.value)*.16);
+  };
+  slider.oninput();
+  slider.onchange=()=>save({size:Number(slider.value)});
+  node('p',scale,t('也可以按住桌宠，滚动鼠标滚轮缩放。','You can also hold the left mouse button on Kurisu and scroll.','左ボタンを押したままホイールを回しても変更できます。'));
+  let panel=node('div',page,undefined,'panel');
+  function row(key,name,info,options){
+    const line=node('label',panel,undefined,'row');
+    const copy=node('div',line);
+    node('b',copy,name);
+    if(info)node('p',copy,info);
+    const edit=value=>save({[key]:key==='interval'?Number(value):value});
+    const field=options?select(line,name,options,state[key],edit):toggle(line,name,state[key],edit);
+    field.id=key;
+  }
+  const langs=[['zh','简体中文'],['en','English'],['ja','日本語']];
+  row('language',t('语言','Language','言語'),t('同步切换菜单、管理器和角色台词。','Applies to menus, the manager and dialogue.','メニュー、設定、セリフに同じ言語を使います。'),langs);
+  panel=node('div',page,undefined,'panel');
+  row('interval',t('随机动画间隔','Time between actions','ランダム再生の間隔'),t('动作结束后，在待机状态下等待。','Time spent idle after each action.','アクション終了後の待機時間です。'),[[4,t('4–7 秒','4–7 seconds','4～7秒')],[15,t('15–18 秒','15–18 seconds','15～18秒')],[60,t('60–63 秒','60–63 seconds','60～63秒')],[0,t('仅手动播放','Manual only','手動のみ')]]);
+  row('bubbles',t('对话气泡','Speech bubbles','吹き出し'),t('随机动画结束后说一句话。','Speak once after a random action ends.','ランダム再生の後にひと言話します。'));
+  row('fullscreen',t('全屏游戏模式','Fullscreen game mode','全画面ゲームモード'),t('进入全屏时自动隐藏，退出后恢复。','Hide during fullscreen sessions and return afterwards.','全画面では自動的に隠れ、元に戻すと再表示されます。'));
+}
+function actions(){
+  node('p',page,t('关闭的动作将从随机播放和右键 「动画」 列表中移除，原文件会保留。','Disabled actions stay on disk but leave random playback and the Action menu.','オフにした動作はランダム再生と右クリックの一覧から外れます。ファイルは残ります。'));
+  const tools=node('div',page,undefined,'tools');
+  const search=node('input',tools);
+  Object.assign(search,{type:'search',placeholder:t('搜索动画名称','Search by name','アクションを検索'),value:query});
+  search.oninput=()=>{query=search.value;populate(true);};
+  select(tools,t('筛选','Filter','絞り込み'),[['all',t('全部','All','すべて')],['on',t('已启用','Enabled','有効')],['off',t('已屏蔽','Disabled','無効')]],filter,v=>{filter=v;populate(true);});
+  button(tools,t('全部启用','Enable all','すべて有効'),()=>save({blocked:[]}));
+  button(tools,t('全部屏蔽','Disable all','すべて無効'),()=>save({blocked:state.names.slice()}));
+  node('small',page).id='counts';
+  node('div',page,undefined,'list');
+  populate();
+}
+function populate(reset=false){
+  const list=$('.list'),scroll=list.scrollTop;
+  const blocked=new Set(state.blocked);
+  list.replaceChildren();
+  const {title}=kurisuLocale(state.language);
+  const names=state.names.filter(name=>title(name).toLowerCase().includes(query.trim().toLowerCase()) &&
+    (filter==='all' || blocked.has(name)===(filter==='off')));
+  const count=state.names.length;
+  $('#counts').textContent=t('已启用 '+(count-blocked.size)+' / '+count+'　·　当前显示 '+names.length,
+    (count-blocked.size)+' / '+count+' enabled   ·   '+names.length+' shown','有効 '+(count-blocked.size)+' / '+count+'　·　表示中 '+names.length+'件');
+  if(!names.length)node('p',list,t('没有符合条件的动画。','No matching actions.','該当するアクションがありません。'));
+  for(const name of names.sort((a,b)=>title(a).localeCompare(title(b),state.language,{numeric:true}))){
+    const caption=title(name);
+    const item=node('div',list,undefined,'clip');
+    const play=button(item,'▶',async()=>{
+      const ok=await api.play(name);
+      status(ok?t('已点播 ','Requested: ','再生リクエスト　 ')+caption:t('请先显示桌宠','Show Kurisu first','先に Kurisu を表示してください'),!ok);
+    },'play');
+    play.disabled=blocked.has(name);
+    play.title=t('在桌宠上播放 · ','Play on Kurisu · ','Kurisu で再生・')+caption;
+    node('span',item,caption);
+    toggle(item,caption,!blocked.has(name),on=>{
+      if(on)blocked.delete(name);else blocked.add(name);
+      save({blocked:[...blocked]});
+    });
+  }
+  list.scrollTop=reset?0:scroll;
+}
+async function websites(){
+  const root=node('div',page,undefined,'sites');
+  const intro=node('div',root,undefined,'inline');
+  node('p',intro,t('双击桌宠打开轮盘。中央的 Chrome 按钮不占网站名额。','Double-click Kurisu to open the wheel. The center Chrome button uses no website slot.','ダブルクリックでホイールを開きます。中央の Chrome はサイト数に含みません。'));
+  const count=node('b',intro);
+  const form=node('form',root);
+  const name=node('input',form);
+  Object.assign(name,{placeholder:t('网站名称（选填）','Name (optional)','サイト名（任意）'),maxLength:32});
+  const url=node('input',form);
+  Object.assign(url,{placeholder:t('网址，例如 example.com','URL, e.g. example.com','URL（例 example.com）'),required:true,maxLength:2048,spellcheck:false});
+  for(const input of [name,url])input.setAttribute('aria-label',input.placeholder);
+  const add=node('button',form,t('＋ 添加网站','＋ Add site','＋ サイトを追加'));
+  const info=node('p',root);
+  const list=node('div',root,undefined,'panel');
+  let busy=false;
+  function display(items){
+    count.textContent=items.length+' / 10';
+    name.disabled=url.disabled=add.disabled=items.length>=10;
+    info.textContent=add.disabled?t('已达到 10 个网站的上限，删除一个后即可添加。','All 10 slots are full. Remove a website to add another.','上限の10件です。追加するには1件削除してください。'):
+      t('支持 HTTP 和 HTTPS，未填写协议时默认使用 HTTPS。','HTTP and HTTPS are supported. HTTPS is the default.','HTTP と HTTPS に対応。省略すると HTTPS になります。');
+    list.replaceChildren();
+    if(!items.length)node('div',list,t('还没有网站，轮盘只显示 Chrome。','No sites yet. Only Chrome appears on the wheel.','サイトがありません。ホイールには Chrome だけが表示されます。'),'row');
+    for(const site of items){
+      const row=node('div',list,undefined,'row');
+      row.append(siteIcon(site));
+      const copy=node('div',row);
+      node('b',copy,kurisuLocale(state.language).site(site));
+      node('p',copy,site.url).title=site.url;
+      const remove=button(row,t('删除','Remove','削除'),()=>{
+        if(busy)return;
+        remove.hidden=true;
+        const confirm=button(row,t('确认删除','Confirm','削除する'),()=>change({remove:site.id}),'remove');
+        const cancel=button(row,t('取消','Cancel','キャンセル'),()=>{
+          confirm.remove();cancel.remove();remove.hidden=false;
+        });
+      },'remove');
+    }
+  }
+  async function change(edit){
+    if(busy)return;
+    busy=true;
+    try{
+      const result=await api.changeSite(edit);
+      if(result.error)throw Error(result.error);
+      if(!edit.remove)form.reset();
+      display(result.items);
+      if(root.isConnected)status(t('✓  已保存','✓  Saved','✓  保存しました'));
+    }catch(e){
+      const msg={duplicate:t('该网址已添加','URL already added','この URL は登録済みです'),invalid:t('请输入有效的 HTTP 或 HTTPS 网址','Enter a valid HTTP or HTTPS URL','有効な HTTP または HTTPS の URL を入力してください'),limit:t('最多添加 10 个网站','Maximum of 10 websites','サイトは10件までです')};
+      if(root.isConnected)status(msg[e.message]||t('保存失败','Save failed','保存できませんでした'),true);
+    }finally{busy=false;}
+  }
+  form.onsubmit=e=>{e.preventDefault();change({name:name.value,url:url.value});};
+  display(await api.sites());
+}
+function guide(){
+  node('p',page,t('在人物身上操作即可。头发外的透明区域和动画特效不会拦住鼠标。','Interact directly with the character. Transparent areas and effects let clicks pass through.','キャラクターの上で操作してください。透明部分やエフェクトはクリックを遮りません。'));
+  function group(title,rows,open=false){
+    const box=node('details',page);
+    box.open=open;
+    node('summary',box,title);
+    const dl=node('dl',box);
+    for(const [key,value] of rows){node('dt',dl,key);node('dd',dl,value);}
+  }
+  group(t('鼠标与移动','Mouse and movement','マウス操作と移動'),[
+    [t('单击与连续点击','Click and repeat','クリックと連打'),t('左键单击会轻轻弹动。短时间内反复点，她会不耐烦，甚至跳开。','Click for a bounce. Repeated clicks can annoy her enough to dodge.','左クリックで軽く跳ねます。何度も続けて押すと、不機嫌になって逃げることもあります。')],
+    [t('拖动与抛掷','Drag and throw','ドラッグと投げ方'),t('按住左键移动，快速甩出后松手。撞到屏幕边缘或任务栏会挤压回弹。单击和拖动不会打断动作。','Hold the left button to drag. Flick and release to throw. She squashes and bounces at the screen edges and taskbar. Clicks and drags preserve playback.','左ボタンを押して移動し、勢いをつけて離すと飛びます。画面の端やタスクバーで弾みます。クリックやドラッグでは再生は止まりません。')],
+    [t('缩放','Resize','サイズ変更'),t('按住左键滚动滚轮，向上放大，向下缩小。范围为 80–480 px。','Hold the left button and scroll up to grow or down to shrink (80–480 px).','左ボタンを押しながらホイールを上に回すと拡大、下に回すと縮小します（80～480 px）。')],
+    [t('迷你模式','Mini mode','ミニモード'),t('把她往屏幕任一边缘推住约 0.4 秒，她会藏起来探头。沿边拖动可换位置，往屏幕内拉约 32 像素即可恢复。','Push against any edge for about 0.4 seconds to peek out. Drag along the edge to move or pull inward about 32 pixels to restore.','画面の端に約0.4秒押し当てると、顔だけのぞかせます。端に沿って移動でき、内側に約32ピクセル引くと元に戻ります。')]
+  ],true);
+  group(t('角色反应与动画','Reactions and actions','反応とアクション'),[
+    [t('视线与摸头','Gaze and head pats','視線と頭なで'),t('移动鼠标引导视线，距离较远时头部也会轻转。不按键，在头顶左右来回滑动可摸头。','Move the pointer to guide her eyes and head. Stroke back and forth across her crown without clicking.','カーソルを目で追い、遠くでは顔も少し傾けます。ボタンを押さずに頭の上を左右になでてみてください。')],
+    [t('画圈换装','Circle to change outfits','円を描いて着替え'),t('不按鼠标键，在人物身上顺时针或逆时针画一圈，即可切换日常服和白大褂。动作播放时会等到结束再换。','Move the pointer in a circle over Kurisu without clicking. Either direction switches between her jacket and lab coat after the current action.','ボタンを押さずに体の上で円を一周描くと、普段着と白衣が切り替わります。左右どちら回りでも、動作中なら終了後に着替えます。')],
+    [t('待机、换装与睡眠','Idle, outfits and sleep','待機・着替え・睡眠'),t('待机时会呼吸、眨眼、飘动头发，在原装和白大褂之间随机换装。电脑闲置约一分钟后逐渐犯困，移动鼠标即可唤醒。','She breathes, blinks and sways her hair, switching between her usual outfit and lab coat. After a minute of inactivity she gets sleepy. Move the mouse to wake her.','待機中は呼吸やまばたきをし、髪が揺れます。普段着と白衣にランダムに着替えます。約1分操作しないと眠くなり、マウスを動かすと目覚めます。')],
+    [t('随机播放与点播','Random and manual playback','ランダム再生と手動再生'),t('随机动作结束后回到待机并说一句话。右键 「动画」 可搜索点播，管理器中的播放键也能点播。手动点播不会触发气泡。屏蔽全部动作仍保留待机与换装。','Random actions return to idle with a speech bubble. Search Action or press play in the manager for silent manual playback. Disabling all actions keeps idle motion and outfit changes.','ランダム再生が終わるとひと言話します。右クリックの「アクション」や管理画面で選んだ動作では話しません。すべて無効でも待機動作や着替えは続きます。')]
+  ]);
+  group(t('快捷网站与右键菜单','Web shortcuts and Kurisu menu','サイトと右クリックメニュー'),[
+    [t('左键双击','Double left-click','左ダブルクリック'),t('打开网站轮盘。中央启动 Chrome，外圈最多放 10 个网站。在「网站管理」中增删网站，图标会自动调整大小。配套扩展可复用默认六个网站的标签页，自定义网址直接在 Chrome 中打开。','The wheel launches Chrome in the center and up to 10 sites around it. Add or remove sites in Websites. Icons resize automatically. The extension can reuse tabs for the original six sites. Custom URLs open directly in Chrome.','中央は Chrome、周りには最大10件のサイトを登録できます。「サイト管理」で増減するとアイコンの大きさも変わります。専用拡張機能で初期の6サイトは開いているタブを再利用できます。追加サイトは Chrome で直接開きます。')],
+    [t('右键单击','Right-click','右クリック'),t('右键和左键双击都会打断当前动作。「打开 Kurisu 管理器」进入管理界面，「打开文件夹」查看程序文件，「查看额度」显示五小时和每周剩余额度，「退出 Kurisu」关闭程序。','Right-click and double left-click interrupt actions. Open Kurisu Manager opens this window. Documents opens the application folder. View Usage shows remaining five-hour and weekly quotas. Close Kurisu quits the app.','右クリックと左ダブルクリックで動作を中断します。「Kurisu 管理を開く」で管理画面を、「フォルダーを開く」でアプリのフォルダーを開きます。「残りの利用枠」で5時間と週間の残量を確認し、「Kurisu を終了」で終了します。')]
+  ]);
+  group(t('隐藏、恢复与退出','Visibility and quitting','表示・非表示と終了'),[
+    ['Ctrl + Alt + P',t('切换显示或隐藏，也可用系统托盘菜单操作。全屏游戏模式开启时，进入全屏自动隐藏，退出全屏自动恢复。','Toggle visibility here or from the tray. Fullscreen Game Mode hides Kurisu during fullscreen sessions and restores her afterwards.','トレイからも表示を切り替えられます。全画面ゲームモードでは全画面表示中は隠れ、解除すると戻ります。')],
+    [t('双击鼠标中键','Double middle-click','中央ボタンをダブルクリック'),t('在桌宠身上双击滚轮，或选择托盘菜单 Exit，可退出整个程序。关闭管理窗口不会退出桌宠。','Double-click the wheel on Kurisu or choose Exit from the tray to quit. Closing the manager keeps Kurisu running.','Kurisu の上でホイールを2回押すか、トレイの「終了」を選びます。管理画面を閉じても Kurisu は動き続けます。')]
+  ]);
+}
+function render(){
+  page.replaceChildren();
+  if(!state){status('无法加载桌宠配置 / Kurisu configuration unavailable',true);return;}
+  document.documentElement.lang=state.language;
+  const titles={settings:t('设置','Settings','設定'),actions:t('动画管理','Actions','アクション'),websites:t('网站管理','Websites','サイト管理'),guide:t('交互说明','User guide','使い方')};
+  for(const b of document.querySelectorAll('nav button')){
+    const key=b.dataset.page;
+    b.querySelector('span').textContent=titles[key];
+    b.setAttribute('aria-current',tab===key?'page':'false');
+    b.onclick=()=>{tab=key;render();};
+  }
+  $('#author span').textContent=t('作者主页','Creator profile','作者のプロフィール');
+  $('#author').hidden=!state.authorUrl;
+  $('#author').title=state.authorUrl||'';
+  $('#author').onclick=()=>api.openAuthor().catch(()=>status(t('无法打开作者主页','Could not open creator profile','作者のプロフィールを開けませんでした'),true));
+  $('footer p').textContent=t('显示 / 隐藏桌宠','Show / hide Kurisu','表示 / 非表示');
+  $('h1').textContent=titles[tab];
+  page.className=tab==='actions'?'library':'';
+  page.scrollTop=0;
+  ({settings,actions,guide,websites})[tab]();
+  status(t('更改自动保存','Changes save automatically','変更は自動保存されます'));
+}
+api.onChange(next=>{
+  if(!state || !next)return;
+  state.size=next.size;
+  state.fullscreen=next.fullscreen;
+  if($('#size') && document.activeElement!==$('#size')){
+    $('#size').value=state.size;
+    $('#size').oninput();
+  }
+  if($('#fullscreen'))$('#fullscreen').checked=state.fullscreen;
+});
+api.read().then(data=>{state=data;render();}).catch(()=>status('无法读取设置 / Settings unavailable',true));

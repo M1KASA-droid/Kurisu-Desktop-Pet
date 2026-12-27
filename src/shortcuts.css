@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; user-select: none; }
+nav { width: 260px; height: 260px; position: relative; }
+nav::before { content: ""; position: absolute; inset: calc(126px - var(--radius,86px)); border-radius: 50%; border: 2px solid #ffffffaa; }
+button {
+  position: absolute; top: calc(130px - var(--diameter)/2); left: calc(130px - var(--diameter)/2);
+  width: var(--diameter); height: var(--diameter);
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  border: 1px solid #dedfe6; border-radius: 50%; background: #fff;
+  font: 600 clamp(9px,calc(var(--diameter)*.16),11px) "Segoe UI", sans-serif; color: #28293b; padding: 0;
+  box-shadow: 0 3px 8px #17193429; cursor: pointer;
+  translate: var(--x, 0px) var(--y, 0px);
+  transition: transform 120ms, background 120ms;
+}
+.site-label { max-width: calc(var(--diameter) - 9px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site-icon { width:calc(var(--diameter)*.405); aspect-ratio:1; display:grid; place-items:center; color:#ad4037; font-size:calc(var(--diameter)*.32); }
+.site-icon img {width:100%;height:100%;object-fit:contain}
+#chrome { --diameter:72px; background: #f0f5ff; border-color: #c4d6fb; }
+button:hover, button:focus-visible { background: #e4efff; transform: scale(1.08); outline: 2px solid #729ee9; }
+button:active { transform: scale(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  button { animation: expand 170ms ease-out; }
+  @keyframes expand { from { translate: 0 0; opacity: 0; scale: .6; } }
+}

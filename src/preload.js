@@ -1,0 +1,32 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('desktopPet', {
+  read: () => ipcRenderer.invoke('manager:read'),
+  openAuthor: () => ipcRenderer.invoke('manager:author'),
+  sites: () => ipcRenderer.invoke('sites:list'),
+  changeSite: edit => ipcRenderer.invoke('sites:change',edit),
+  siteIcon: id => ipcRenderer.invoke('sites:icon',id),
+  save: patch => ipcRenderer.invoke('manager:save',patch),
+  play: name => ipcRenderer.invoke('manager:play',name),
+  onPlaylist: callback => ipcRenderer.on('pet:playlist',(_,actions,interval)=>callback(actions,interval)),
+  onChange: callback => ipcRenderer.on('pets:changed', (_event, pets) => callback(pets)),
+  initialize: () => ipcRenderer.invoke('pet:initialize'),
+  cursor: point => ipcRenderer.send('pet:cursor', point),
+  onAttention: callback => { ipcRenderer.on('pet:attention', (_, data) => callback(data)); },
+  dodge: () => ipcRenderer.send('pet:dodge'),
+  onMini: callback => { ipcRenderer.on('pet:mini', (_, enabled) => callback(enabled)); },
+  speak: kind => ipcRenderer.send('pet:speak',kind),
+  pointerHold: held => ipcRenderer.send('pet:pointer-hold', held),
+  menu: mode => ipcRenderer.send('pet:menu', mode),
+  chooseMenu: (action, value) => ipcRenderer.send('pet-menu:choose', action, value),
+  onActions: callback => { ipcRenderer.on('pet-menu:actions', (_, names) => callback(names)); },
+  onBrowse: callback => { ipcRenderer.on('pet:browse', (_, open) => callback(open)); },
+  onPlay: callback => { ipcRenderer.on('pet:play', (_, name) => callback(name)); },
+  onUsage: callback => ipcRenderer.on('usage:display', (_, values) => callback(values)),
+  onImpact: callback => { ipcRenderer.on('pet:impact', (_, hit) => callback(hit)); },
+  closePet: () => ipcRenderer.send('pet:close'),
+  dragStart: point => ipcRenderer.send('pet:drag-start', point),
+  dragMove: point => ipcRenderer.send('pet:drag-move', point),
+  dragEnd: point => ipcRenderer.send('pet:drag-end', point),
+  resize: (point, delta) => ipcRenderer.send('pet:resize', point, delta)
+});
