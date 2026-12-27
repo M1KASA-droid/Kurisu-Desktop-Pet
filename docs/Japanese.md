@@ -1,6 +1,6 @@
 # Kurisu デスクトップマスコット
 
-[Windows x64 版をダウンロード](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip) · [中文](../README.md) · [English](English.md) · [ビルド手順](Build.md)
+[Windows x64 版をダウンロード](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.1/Kurisu-0.2.1-Windows-x64.zip) · [中文](../README.md) · [English](English.md) · [ビルド手順](Build.md)
 
 ![紅莉栖とサイトのショートカット](wheel.jpg)
 
@@ -26,9 +26,9 @@
 
 ![ウェブサイトの管理](sites.png)
 
-設定は `%APPDATA%\Kurisu` に保存されます。サイトの追加時に登録先からアイコンを取得します。拡張機能との通信はローカルで行います。利用枠の確認にのみ、ログイン済みの Codex が必要です。
+設定は `%APPDATA%\Kurisu` に保存されます。サイトの追加時に登録先からアイコンを取得します。拡張機能との通信はローカルで行います。「利用枠の設定」でログイン済みの Codex、DeepSeek の残高、OpenRouter のキー上限、または GET で JSON を返す API を選択できます。取得用のキーはチャット用と別に暗号化して保存します。「使い方」で手順やトラブル対処を検索できます。
 
-更新前にアプリを終了してください。配布版は未署名です。[リリースページ](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0)に SHA-256 を掲載しています。権利表記は [NOTICE](../NOTICE.md) をご覧ください。
+更新前にアプリを終了してください。配布版は未署名です。[リリースページ](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.1)に SHA-256 を掲載しています。権利表記は [NOTICE](../NOTICE.md) をご覧ください。
 
 ### AI チャット
 

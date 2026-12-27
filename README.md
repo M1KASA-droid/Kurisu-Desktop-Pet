@@ -4,7 +4,7 @@
 
 **Windows x64**　·　**124 个动作**　·　**两套服装**　·　**中文 / English / 日本語**
 
-[**下载 Windows 便携版 · v0.2.0 · 179 MB**](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip)　｜　[全部版本](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases)　｜　[作者主页](https://x.com/nai_guo95429)
+[**下载 Windows 便携版 · v0.2.1 · 179 MB**](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.1/Kurisu-0.2.1-Windows-x64.zip)　｜　[全部版本](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases)　｜　[作者主页](https://x.com/nai_guo95429)
 
 [English](docs/English.md) · [日本語](docs/Japanese.md) · [Build from source](docs/Build.md)
 
@@ -22,7 +22,7 @@
 2. **全部解压**，打开 Kurisu 文件夹，双击 **Kurisu.exe**。请保留同目录下的文件。无需安装 Node.js。
 3. 右键点击角色，进入 **桌宠管理**。可以更改语言、调整大小和随机动作间隔，也可以关掉不喜欢的动作。
 
-本版尚未数字签名。[发布页](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0) 提供 SHA-256 校验文件。更新前请先从系统托盘退出旧版。
+本版尚未数字签名。[发布页](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.1) 提供 SHA-256 校验文件。更新前请先从系统托盘退出旧版。
 
 ## 和 Kurisu 聊天
 
@@ -57,11 +57,24 @@
 
 网站轮盘需要 Google Chrome。要复用默认六个网站已经打开的标签页，可在 Chrome 的扩展程序页面开启开发者模式，选择「加载未打包的扩展程序」，指定解压目录中的 `resources/app/chrome-extension`。自定义网站直接打开。扩展可以不安装。
 
+## 查看额度
+
+打开管理器的「额度来源」，选择服务并保存。右键 Kurisu 或系统托盘图标，点击「查看额度」即可在角色旁查看结果。
+
+| 来源 | 显示内容 |
+| --- | --- |
+| ChatGPT / Codex | 本机登录 Codex 后显示五小时和每周剩余百分比 |
+| DeepSeek | 账户可用余额及币种 |
+| OpenRouter | 当前密钥的剩余消费上限 |
+| 自定义 | 通过 GET 接口读取 JSON 数值，或按总量减去已用量计算 |
+
+查询密钥与聊天密钥分开设置，由 Windows 加密保存在本机。只使用可信的查询地址。管理器的「使用说明」支持搜索配置步骤和常见问题。
+
 ## 数据与可选功能
 
 - 设置、网站列表和角色位置保存在本机 `%APPDATA%\Kurisu`。删除程序文件夹不会清除这些设置。
 - 添加网站时会尝试从目标网站获取图标。扩展通过本机回环地址与桌宠通信。
-- 「查看额度」按需调用本机已登录的 Codex，读取五小时和每周额度。普通桌宠功能无需 Codex 账号。
+- 普通桌宠功能无需 Codex 账号。
 
 ## 开发与反馈
 

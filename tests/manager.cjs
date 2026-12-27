@@ -31,7 +31,12 @@ app.whenReady().then(async()=>{
   const ui=code=>win.webContents.executeJavaScript(code);
   const capture=async name=>{
     await delay(220);
-    if(process.env.PET_REACTION_CAPTURE)fs.writeFileSync(path.join(process.env.PET_REACTION_CAPTURE,name+'.png'),(await win.webContents.capturePage()).toPNG());
+    if(!process.env.PET_REACTION_CAPTURE)return;
+    win.webContents.setBackgroundThrottling(false);
+    win.webContents.invalidate();
+    await delay(600);
+    const shot=await win.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true});
+    fs.writeFileSync(path.join(process.env.PET_REACTION_CAPTURE,name+'.png'),shot.toPNG());
   };
   await wait(()=>ui("!!$('#size')"));
   assert.equal(app.getName(),'Kurisu');
@@ -41,6 +46,11 @@ app.whenReady().then(async()=>{
   await ui("document.querySelector('[data-page=guide]').click()");
   assert.equal(await ui("document.querySelector('h1').textContent"),'使用说明');
   assert(await ui("page.textContent.includes('chrome://extensions') && page.textContent.includes('Kurisu Quick Launch')"));
+  assert.equal(await ui("page.querySelectorAll('details').length"),10);
+  await ui("$('.manual-tools input').value='data.balance';$('.manual-tools input').dispatchEvent(new Event('input'))");
+  assert.equal(await ui("page.querySelectorAll('details[open]:not([hidden])').length"),1);
+  await ui("$('.manual-tools input').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+  assert(await ui("!$('.manual-quick').hidden && $('details').open"));
   await ui("document.querySelector('.extension-folder').click()");
   await wait(()=>folderPath);
   assert(fs.existsSync(path.join(folderPath,'manifest.json')));
@@ -95,6 +105,13 @@ app.whenReady().then(async()=>{
     await ui("save({language:'"+lang+"'})");
     assert(tray.items.some(i=>i.label===labels.open));
     assert.equal(await ui('document.documentElement.lang'),lang);
+    const normalSize=win.getSize();
+    win.setSize(770,570);
+    await ui("document.querySelector('[data-page=guide]').click();$('.manual-tools button').click()");
+    assert(await ui("page.querySelectorAll('details[open]').length===10 && page.scrollWidth<=page.clientWidth"));
+    win.setSize(...normalSize);
+    await ui("$('.manual-link').click()");
+    assert(await ui("!!$('#size')"));
     await ui("document.querySelector('[data-page=actions]').click()");
     assert.deepEqual((await ui("Array.from(document.querySelectorAll('.clip span'),s=>s.textContent)")).sort(),(await ui('state.names')).map(labels.title).sort());
     await ui("document.querySelector('[data-page=websites]').click()");

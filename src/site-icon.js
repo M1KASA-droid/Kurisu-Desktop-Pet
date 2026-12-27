@@ -6,7 +6,9 @@ function siteIcon(site){
   const image=new Image();
   image.alt='';
   image.onload=()=>icon.replaceChildren(image);
-  if(site.id.startsWith('site-')){
+  if(/^https?:\/\/(www\.)?(x|twitter)\.com\//i.test(site.url)){
+    image.src='icons/x.svg';
+  }else if(site.id.startsWith('site-')){
     window.desktopPet.siteIcon(site.id).then(data=>{if(data)image.src=data;}).catch(()=>{});
   }else image.src='icons/'+site.id+'.svg';
   return icon;

@@ -1,6 +1,6 @@
 # Kurisu Desktop Pet
 
-[Download for Windows x64](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.0/Kurisu-0.2.0-Windows-x64.zip) · [中文](../README.md) · [日本語](Japanese.md) · [Build](Build.md)
+[Download for Windows x64](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/download/v0.2.1/Kurisu-0.2.1-Windows-x64.zip) · [中文](../README.md) · [日本語](Japanese.md) · [Build](Build.md)
 
 ![Kurisu and the website wheel](wheel.jpg)
 
@@ -28,9 +28,9 @@ Add up to ten shortcuts in **Manager → Websites**. The center button launches 
 
 ### Local data
 
-Settings stay in `%APPDATA%\Kurisu`. Adding a shortcut may request its favicon from the destination site. The extension talks to the app over localhost. Checking usage requires a signed-in local Codex installation. The desktop pet works without Codex.
+Settings stay in `%APPDATA%\Kurisu`. Adding a shortcut may request its favicon from the destination site. The extension talks to the app over localhost. In **Usage source**, choose signed-in Codex, DeepSeek balance, OpenRouter key limits or a custom GET endpoint returning JSON. Usage keys are encrypted locally and are separate from chat keys. Search the user guide for setup and troubleshooting.
 
-Quit before updating. This release is unsigned. A SHA-256 checksum is available on the [release page](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.0). See [NOTICE](../NOTICE.md) for credits and licensing.
+Quit before updating. This release is unsigned. A SHA-256 checksum is available on the [release page](https://github.com/M1KASA-droid/Kurisu-Desktop-Pet/releases/tag/v0.2.1). See [NOTICE](../NOTICE.md) for credits and licensing.
 
 ### Chat with Kurisu
 

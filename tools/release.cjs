@@ -32,6 +32,7 @@ if(!process.argv.includes('--refresh')){
 run(path.join(process.env.SystemRoot,'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),['/nologo','/out:'+path.resolve('dist/ReleaseIcon.exe'),path.resolve('tools/ReleaseIcon.cs')],{stdio:'inherit'});
 run(path.join(dist,'ReleaseIcon.exe'),[],{stdio:'inherit'});
 const files=[
+  'quota.js','quota-ui.js',
   'chat-main.js','chat-service.js','chat.html','chat.css','chat.js','chat-preload.js','chat-words.js','manager-ai.js',
   'action-library.js','action-player.js','action-worker.js','chrome.js','circle.js','coat-worker.js',
   'dialogue.json','fullscreen.js','FullscreenWatch.exe','idle.js','interaction.js','locale.js',

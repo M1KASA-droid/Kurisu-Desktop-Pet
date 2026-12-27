@@ -24,7 +24,7 @@ Run in a clean checkout after npm ci. Move any previous dist/Kurisu folder aside
 npm.cmd run portable
 ```
 
-Output · 输出 · 出力先　`dist/Kurisu-0.2.0-Windows-x64.zip`
+Output · 输出 · 出力先　`dist/Kurisu-0.2.1-Windows-x64.zip`
 
 ## Tests
 
@@ -34,6 +34,9 @@ Run `npm run test:chat` with the local mock server. No provider key is needed.
 npm.cmd run check
 node tests/circle.cjs
 npm.cmd run test:manager
+npm.cmd run test:usage
+npm.cmd run test:menu
+npm.cmd run test:shortcuts
 ```
 
 ## Animation sources

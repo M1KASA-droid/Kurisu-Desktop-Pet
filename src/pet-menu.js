@@ -65,6 +65,18 @@ filter.onkeydown = event => {
 function displayUsage(values) {
   document.querySelector('main').hidden = true;
   usage.hidden = false;
+  if(values && typeof values==='object' && !Array.isArray(values)){
+    usage.classList.add('provider');
+    const name=document.createElement('span'),amount=document.createElement('strong');
+    name.textContent=values.source==='openrouter'?'OpenRouter · '+({zh:'密钥',ja:'キー',en:'Key'}[lang]||'Key'):values.name||'AI';
+    amount.textContent=quotaText(values,lang);
+    usage.classList.toggle('error',!!values.error);
+    usage.replaceChildren(name,amount);
+    for(const el of [name,amount]){
+      for(let px=14;el.scrollWidth>el.clientWidth&&px>=9;px--)el.style.fontSize=px+'px';
+    }
+    return;
+  }
   if (values === 'install') {
     usage.classList.add('install');
     usage.textContent=labels.installUsage;

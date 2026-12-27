@@ -76,8 +76,9 @@ app.whenReady().then(async () => {
   await capture(manager,'websites');
   assert.equal((await ui("api.changeSite({url:'javascript:alert(1)'})")).error,'invalid');
   assert.equal((await ui("api.changeSite({url:'github.com'})")).error,'duplicate');
-  for(const [i,name] of ['One','Two','Three','Four'].entries()){
-    await ui("document.querySelector('.sites form input').value='"+name+"';document.querySelector('.sites form input:nth-child(2)').value='"+name+".test';document.querySelector('form').requestSubmit()");
+  for(const [i,name] of ['X (Twitter)','Two','Three','Four'].entries()){
+    const url=i===0?'x.com':name+'.test';
+    await ui("document.querySelector('.sites form input').value='"+name+"';document.querySelector('.sites form input:nth-child(2)').value='"+url+"';document.querySelector('form').requestSubmit()");
     await waitFor(()=>ui("document.querySelectorAll('.sites .row').length==="+(7+i)));
     await pet.webContents.executeJavaScript("desktopPet.menu('shortcuts')");
     const menu=await waitFor(()=>BrowserWindow.getAllWindows().find(w=>w.getTitle()==='Quick Launch' && w.isVisible()));
@@ -85,6 +86,7 @@ app.whenReady().then(async () => {
     const run=code=>menu.webContents.executeJavaScript(code);
     const rects=await run("Array.from(document.querySelectorAll('button'),b=>{const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width/2]})");
     assert.equal(rects.length,8+i);
+    assert(await run("document.querySelector('button[id^=site-] img')?.src.endsWith('/icons/x.svg')"));
     for(const [index,[x,y,r]] of rects.entries()){
       assert(Math.min(x,y,260-x,260-y)>r);
       for(const [a,b,d] of rects.slice(index+1))assert(Math.hypot(x-a,y-b)>r+d);
@@ -95,7 +97,7 @@ app.whenReady().then(async () => {
     }
     await run("document.querySelector('button[id^=site-]').click()").catch(()=>{});
     await waitFor(()=>menu.isDestroyed());
-    assert.equal(chrome.targets.get(calls.at(-1)),'https://one.test/');
+    assert.equal(chrome.targets.get(calls.at(-1)),'https://x.com/');
   }
   assert.equal((await ui("api.changeSite({url:'extra.test'})")).error,'limit');
   await ui("document.querySelector('.remove').click();document.querySelector('.remove:not([hidden])').click()");

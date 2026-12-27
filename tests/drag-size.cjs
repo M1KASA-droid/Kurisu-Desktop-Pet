@@ -9,7 +9,7 @@ const { parsePetRecords } = require('../src/pet-config');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-pet-drag-'));
 process.env.DESKTOP_PET_DATA_DIR = profile;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-const isManager = window => window.webContents.getURL().endsWith('/manager.html');
+const isManager = window => window.webContents.getURL().split('?')[0].endsWith('/manager.html');
 let toggleAllPets;
 let trayMenu;
 const originalTrayMenu = Tray.prototype.setContextMenu;
@@ -57,8 +57,8 @@ app.whenReady().then(async () => {
   assert.deepEqual(visibleImageBounds(mask, testBounds), { x: 130, y: 80, width: 30, height: 30 });
   console.log('PASS: transparent pixels and points outside the pet are click-through');
   const area = { x: 0, y: 0, width: 1000, height: 700 };
-  assert.deepEqual(petMenuPosition({ x: 100, y: 100, width: 200, height: 200 }, area), { x: 304, y: 98 });
-  assert.deepEqual(petMenuPosition({ x: 780, y: 100, width: 200, height: 200 }, area), { x: 588, y: 98 });
+  assert.deepEqual(petMenuPosition({ x: 100, y: 100, width: 200, height: 200 }, area), { x: 304, y: 73 });
+  assert.deepEqual(petMenuPosition({ x: 780, y: 100, width: 200, height: 200 }, area), { x: 588, y: 73 });
   console.log('PASS: context menu positions to the side, using the screen edge as a limit');
   await waitFor(() => trayMenu);
   assert(!BrowserWindow.getAllWindows().some(isManager), 'Startup must not open the manager.');
@@ -159,7 +159,11 @@ app.whenReady().then(async () => {
     await delay(100);
     const bounds = petWindow.getBounds();
     const floor = screen.getDisplayMatching(bounds).workArea;
-    if (Math.abs(bounds.y + bounds.height - (floor.y + floor.height)) <= 2) { landed = true; break; }
+    if (Math.abs(bounds.y + bounds.height - (floor.y + floor.height)) <= 2) {
+      landed = true;
+      // Rounded window bounds can reach the floor before the renderer receives the impact.
+      if (await run("window.hits.some(([edge])=>edge==='bottom')")) break;
+    }
   }
   assert(landed, 'The thrown pet must land at the bottom of the desktop work area.');
   const hits = await run('window.hits');
@@ -205,7 +209,7 @@ app.whenReady().then(async () => {
   console.log(`Pet visible bounds: ${JSON.stringify(menuBounds)}; menu bounds: ${JSON.stringify(popupBounds)}; expected: ${JSON.stringify(expected)}`);
   assert(Math.abs(popupBounds.x - expected.x) <= 2 && Math.abs(popupBounds.y - expected.y) <= 2, 'Menu must use the same screen coordinate space as the pet.');
   assert(Math.abs(popupBounds.width - PET_MENU_SIZE.width) <= 8, 'Windows DPI rounding must not significantly change the menu width.');
-  assert.deepEqual(await openedMenu.webContents.executeJavaScript('Array.from(document.querySelectorAll("main button:not([hidden])"), button => button.innerText.trim())'), ['打开 Kurisu 管理器', '打开文件夹', '查看额度', '退出 Kurisu']);
+  assert.deepEqual(await openedMenu.webContents.executeJavaScript('Array.from(document.querySelectorAll("main button:not([hidden])"), button => button.innerText.trim())'), ['打开 Kurisu 管理器', '和 Kurisu 聊天', '打开文件夹', '查看额度', '退出 Kurisu']);
   assert(await openedMenu.webContents.executeJavaScript('Array.from(document.querySelectorAll("main button:not([hidden])")).every(b => b.querySelector("svg") && b.scrollWidth <= b.clientWidth && b.offsetTop + b.offsetHeight <= innerHeight)'), 'Menu icons and text must fit inside the popup.');
   await openedMenu.webContents.executeJavaScript('document.getElementById("open").click()');
   manager = await waitFor(() => BrowserWindow.getAllWindows().find(isManager));

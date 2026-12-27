@@ -274,17 +274,30 @@ function showManager(section) {
 }
 
 const USAGE_SIZE = { width: 126, height: 60 };
+const quota=require('./quota').createQuota(path.join(app.getPath('userData'),'quota.json'),require('electron').safeStorage);
+ipcMain.handle('manager:quota',async(event,action,input)=>{
+  fromManager(event);
+  try{
+    const result=await quota.manage(action,input);
+    if(action==='save')usageRequest=null;
+    return result;
+  }catch(e){return {error:e.reason||'network'};}
+});
 let usageRequest;
 
 async function showUsage(popup, visible, area) {
-  const position = petMenuPosition(visible, area, USAGE_SIZE);
-  popup.setBounds({ ...position, ...USAGE_SIZE });
-  popup.webContents.send('usage:display', null);
+  const source=quota.info();
+  const custom=source.source!=='codex';
+  const size=custom?{width:180,height:62}:USAGE_SIZE;
+  const position = petMenuPosition(visible, area, size);
+  popup.setBounds({ ...position, ...size });
+  popup.webContents.send('usage:display', custom?source:null);
   if (!usageRequest) {
-    usageRequest = readUsage()
+    const pending = (custom?quota.read():readUsage()
       .then(limits => limits.map(item => item.remaining))
-      .catch(error => error.code === 'CODEX_NOT_FOUND' ? 'install' : formatUsage().map(item => item.remaining))
-      .finally(() => { usageRequest = null; });
+      .catch(error => error.code === 'CODEX_NOT_FOUND' ? 'install' : formatUsage().map(item => item.remaining)))
+      .finally(() => { if(usageRequest===pending)usageRequest = null; });
+    usageRequest=pending;
   }
   const limits = await usageRequest;
   if (popup !== petMenuWindow || popup.isDestroyed()) return;
@@ -572,14 +585,19 @@ function openPetMenu(pet, mode) {
     ...position, ...size,
     title: 'Kurisu menu', frame: false, transparent: true, backgroundColor: '#00000000',
     resizable: false, movable: false, alwaysOnTop: true, skipTaskbar: true, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false,
+      backgroundThrottling: false }
   });
   petMenuWindow = popup;
   petMenuOwner = pet?.id;
   popup.setMenu(null);
   popup.setAlwaysOnTop(true, 'screen-saver');
-  popup.once('ready-to-show', () => {
-    if (petMenuWindow !== popup || popup.isDestroyed()) return;
+  // A hidden transparent window on Windows can wait for the next desktop
+  // repaint before emitting ready-to-show. The loaded menu can show itself.
+  let presented = false;
+  function presentMenu() {
+    if (presented || petMenuWindow !== popup || popup.isDestroyed()) return;
+    presented = true;
     // Windows may round an initially constructed window's outer dimensions on
     // a scaled display. Anchor using the measured menu size, not its nominal size.
     const measured = popup.getBounds();
@@ -602,7 +620,10 @@ function openPetMenu(pet, mode) {
     }
     popup.moveTop();
     popup.focus();
-  });
+    popup.webContents.invalidate();
+  }
+  popup.once('ready-to-show', presentMenu);
+  popup.webContents.once('did-finish-load', presentMenu);
   popup.on('blur', () => { if (petMenuWindow === popup) closePetMenu(); });
   popup.on('closed', () => {
     if (actions?.length && !owner.isDestroyed()) owner.webContents.send('pet:browse', false);

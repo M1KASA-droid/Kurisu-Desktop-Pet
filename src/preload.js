@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktopPet', {
   read: () => ipcRenderer.invoke('manager:read'),
+  quota: (action,data) => ipcRenderer.invoke("manager:quota",action,data),
   ai: (action,data) => ipcRenderer.invoke('manager:ai',action,data),
   onSection: f => ipcRenderer.on('manager:section',(_,section)=>f(section)),
   openAuthor: () => ipcRenderer.invoke('manager:author'),
